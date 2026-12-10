@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { A } from "@/data/content";
@@ -267,9 +268,9 @@ export function LegendSphere() {
             </div>
             <p className="goal-credit">Photo: {open.author || "Wikimedia Commons"} · {open.license} · <a href={open.source} target="_blank" rel="noreferrer">source</a></p>
             <div className="goal-nav">
-              <button className="hud-btn" onClick={() => { const i = people.indexOf(open); setOpen(people[(i - 1 + people.length) % people.length]); }}>← Prev</button>
-              <button className="hud-btn" onClick={() => setOpen(null)}>Close</button>
-              <button className="hud-btn" onClick={() => { const i = people.indexOf(open); setOpen(people[(i + 1) % people.length]); }}>Next →</button>
+              <button className="hud-btn" onClick={() => { const i = people.indexOf(open); setOpen(people[(i - 1 + people.length) % people.length]); }}><Icon name="prev"/> Prev</button>
+              <button className="hud-btn" onClick={() => setOpen(null)}>Close <Icon name="close"/></button>
+              <button className="hud-btn" onClick={() => { const i = people.indexOf(open); setOpen(people[(i + 1) % people.length]); }}>Next <Icon name="next"/></button>
             </div>
           </div>
         )}

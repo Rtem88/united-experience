@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { stands, A } from "@/data/content";
@@ -47,6 +48,12 @@ export function StadiumMinimap({ active, onPick }: { active: StandId | null; onP
 
 type View = "aerial" | "pitch" | "stand" | "seat";
 const ground = A + "/stadium/";
+const seatPhotos = {
+  stretford: {"width": 4608, "author": "Joris van Rooden", "source": "https://commons.wikimedia.org/wiki/File:Old_Trafford,_view_from_Stretford_End_1.jpg", "license": "CC BY-SA 4.0", "terms": "https://creativecommons.org/licenses/by-sa/4.0"},
+  safs: {"width": 4608, "author": "WDM10", "source": "https://commons.wikimedia.org/wiki/File:The_East_Stand_%E2%80%93_Old_Trafford.jpg", "license": "CC BY-SA 4.0", "terms": "https://creativecommons.org/licenses/by-sa/4.0"},
+  sbcs: {"width": 4128, "author": "HonorTheKing", "source": "https://commons.wikimedia.org/wiki/File:Sir_Alex_Ferguson_stand,_Old_Trafford.jpg", "license": "CC BY-SA 4.0", "terms": "https://creativecommons.org/licenses/by-sa/4.0"},
+  eaststand: {"width": 2896, "author": "Abhijit Tembhekar", "source": "https://commons.wikimedia.org/wiki/File:View_of_Old_Trafford_from_East_Stand.jpg", "license": "CC BY 2.0", "terms": "https://creativecommons.org/licenses/by/2.0"},
+};
 const markers = [[1,0,30,86],[3,1,45,71],[6,1,65,70],[4,2,54,57],[3,3,44,47],[5,3,60,48]];
 // Coordinates in the aerial film at the start and end of the camera move.
 const anchors: Record<StandId, [number,number,number,number]> = {
@@ -116,19 +123,26 @@ export default function StadiumExplorer({ current, guide }: {current: boolean; g
           onLoadedData={e=>{const bounds=frame.current?.getBoundingClientRect();if (!reducedMotion() && bounds && bounds.top < innerHeight*.45 && bounds.bottom > innerHeight*.55) void e.currentTarget.play().catch(()=>{});}}
           onTimeUpdate={e=>{const v=e.currentTarget;if(!v.paused && v.duration)setPosition(v.currentTime/v.duration);}}
           onError={()=>setFailed(true)} />}
-        {stands.map(st=>{const [x,y,ex,ey]=anchors[st.id];return <button key={st.id} className="tour-pin" aria-label={st.name} style={{left:(x+(ex-x)*position)+"%",top:(y+(ey-y)*position)+"%"}} onClick={()=>select(st.id)}><i/>{st.name}</button>;})}
+        {stands.map(st=>{const [x,y,ex,ey]=anchors[st.id];return <button key={st.id} className="tour-pin" aria-label={st.name} style={{left:(x+(ex-x)*position)+"%",top:(y+(ey-y)*position)+"%"}} onClick={()=>select(st.id)}><Icon name="location"/>{st.name}</button>;})}
       </div>}
       {view==="pitch" && <video ref={pitch} className="tour-full" muted playsInline preload="metadata" poster={ground+"07-panorama.webp"} src={ground+"07-panorama.mp4"} aria-label="Old Trafford seen from pitch level"/>}
       {view==="stand" && s && <div className="tour-image-space seat-space">
         <img className="tour-photo" src={ground+"seat-section.webp"} alt={"Red seats and aisles, illustrated seating section for "+s.name}/>
-        {markers.filter(([c,r])=>!taken(si,c,r)).map(([c,r,x,y])=><button className="seat-target" key={c+"-"+r} style={{left:x+"%",top:y+"%"}} aria-label={`See the pitch from block ${c+1}, level ${r+1}`} onClick={()=>choose(c,r)}>+</button>)}
+        {markers.filter(([c,r])=>!taken(si,c,r)).map(([c,r,x,y])=><button className="seat-target" key={c+"-"+r} style={{left:x+"%",top:y+"%"}} aria-label={`See the pitch from block ${c+1}, level ${r+1}`} onClick={()=>choose(c,r)}><Icon name="add"/></button>)}
       </div>}
-      {view==="seat" && s && <img key={s.id} className="tour-full seat-perspective" alt={"Illustrated pitch view from "+s.name} src={ground+"view-"+s.id+".webp"} style={{objectPosition:(50+(seat[0]-3.5)*4+pan*18)+"% "+(45+seat[1]*4)+"%",transform:`scale(${1.18+(3-seat[1])*.035}) translate(${(3.5-seat[0])*1.3+pan*6}%,${(1.5-seat[1])*1.9}%)`}}/>}
+      {view==="seat" && s && <picture key={s.id}>
+        <source media="(orientation: portrait) and (min-resolution: 2dppx)" srcSet={ground+"view-"+s.id+"-large.webp"}/>
+        <img className="tour-full seat-perspective"
+        alt={"Old Trafford pitch viewed from the "+s.name}
+        src={ground+"view-"+s.id+".webp?photo=2"}
+        srcSet={ground+"view-"+s.id+".webp?photo=2 1920w, "+ground+"view-"+s.id+"-large.webp "+seatPhotos[s.id].width+"w"}
+        sizes="(orientation: portrait) 180vh, 100vw" draggable={false}
+        style={{objectPosition:(50+(seat[0]-3.5)*4+pan*22)+"% "+(45+seat[1]*4)+"%"}}/></picture>}
       <div className="tour-title"><p className="kicker">03 · Old Trafford</p><h2 className="display">{s ? s.name : view === "pitch" ? <>The Theatre<br/>of Dreams</> : "Stadium map"}</h2></div>
       <div className="tour-bar">
         <div><small>{s?.name ?? "Old Trafford"}</small><strong>{caption}</strong></div>
         {view==="aerial" && !failed && <label className="tour-seek">Camera <input aria-label="Aerial camera position" type="range" min="0" max="100" value={Math.round(position*100)} onChange={e=>seek(Number(e.currentTarget.value)/100)}/></label>}
-        {view==="pitch" && <button onClick={()=>select("stretford")}>Choose a seat ↗</button>}
+        {view==="pitch" && <button onClick={()=>select("stretford")}>Choose a seat <Icon name="forward"/></button>}
         {view==="aerial" && <button onClick={()=>{setActive(null);setView("pitch");}}>Pitch level</button>}
         {view==="seat" && s && <button onClick={()=>select(s.id)}>Choose seat</button>}
         {view!=="aerial" && <button onClick={showAerial}>Aerial map</button>}
@@ -137,13 +151,14 @@ export default function StadiumExplorer({ current, guide }: {current: boolean; g
     {guide && createPortal(<aside className="tour-details">
       <div><p className="kicker">Seating guide</p><h3 className="display">{s ? s.side + " stand" : "Find your stand"}</h3>
         <p>{s?.note ?? "Choose a stand on the map, then select a seat to see its view of the pitch."}</p>
-        <div className="ctrl-row"><button className="hud-btn" onClick={()=>{setPosition(0);showAerial();scrollToId("explore");scrubVideo(fly.current,0);}}>Reset camera</button><button className="hud-btn" onClick={()=>window.dispatchEvent(new CustomEvent("united-viewpoint",{detail:"dressing"}))}>Dressing room →</button></div></div>
+        <div className="ctrl-row"><button className="hud-btn" onClick={()=>{setPosition(0);showAerial();scrollToId("explore");scrubVideo(fly.current,0);}}>Reset camera</button><button className="hud-btn" onClick={()=>window.dispatchEvent(new CustomEvent("united-viewpoint",{detail:"dressing"}))}>Dressing room <Icon name="forward"/></button></div></div>
       <div className="tour-map"><StadiumMinimap active={active} onPick={id=>{select(id);scrollToId("explore");}}/>
       {s && <div className="seat-grid" role="group" aria-label={"Seats in "+s.name}>{Array.from({length:32},(_,n)=>{
         const c=n%8,r=3-Math.floor(n/8);return <button key={n} disabled={taken(si,c,r)} className={view==="seat" && seat[0]===c && seat[1]===r?"on":""} aria-label={`Block ${c+1}, level ${r+1}`} onClick={()=>{choose(c,r);scrollToId("explore");}}/>;
       })}</div>}</div>
       <figure className="real-view"><img src={ground+ref.src+".webp"} alt={ref.cap} loading="lazy"/><figcaption>{ref.cap}{credit ? " · "+credit.author+" · "+credit.license : ""}</figcaption></figure>
-      <p className="tour-credit">The matchday walk combines generated stadium scenes with a photographed adidas home shirt. Illustrative seat views and camera moves created in ElevenLabs. Aerial film adapted from <a href={photoCredits.find(c=>c.id==="real-aerial")?.source} target="_blank" rel="noreferrer">Arne Müseler’s Old Trafford photograph</a> (<a href="https://www.arne-mueseler.com/" target="_blank" rel="noreferrer">arne-mueseler.com</a>), shared under <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noreferrer">CC BY-SA 3.0 DE</a>.</p>
+      <p className="tour-credit">The matchday walk combines generated stadium scenes with a photographed adidas home shirt. The blocks use representative photographs from each stand. Camera moves created in ElevenLabs. Aerial film adapted from <a href={photoCredits.find(c=>c.id==="real-aerial")?.source} target="_blank" rel="noreferrer">Arne Müseler’s Old Trafford photograph</a> (<a href="https://www.arne-mueseler.com/" target="_blank" rel="noreferrer">arne-mueseler.com</a>), shared under <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noreferrer">CC BY-SA 3.0 DE</a>.</p>
+      {s && <p className="tour-credit">Stand photograph · <a href={seatPhotos[s.id].source} target="_blank" rel="noreferrer">{seatPhotos[s.id].author}</a> · <a href={seatPhotos[s.id].terms} target="_blank" rel="noreferrer">{seatPhotos[s.id].license}</a> · Cropped to fit the screen.</p>}
     </aside>, guide)}
   </>;
 }

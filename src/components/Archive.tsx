@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState } from "react";
 import { A, jerseys, legends, number7, timeline, night1999, trophies } from "@/data/content";
 import { scrollToId, setupMotion, stopLenis, reducedMotion } from "@/lib/motion";
@@ -68,13 +69,13 @@ export function JerseyViewer() {
         {jerseys.map((jj, i) => (
           <button key={jj.id} className="locker" onClick={() => { setOpen(i); setRot(0); }} aria-label={`Open the ${jj.season} shirt, ${jj.id === "2004" ? "Roy Keane No. 16" : jj.era}`}>
             <img className="match-print" src={`${A}/jerseys/${jj.id}-print.webp`} alt="" loading="lazy" />
-            <span className="print-action" aria-hidden="true">View shirt <b>↗</b></span>
+            <span className="print-action" aria-hidden="true">View shirt <Icon name="forward"/></span>
           </button>
         ))}
       </div>
 
       <div className={`viewer ${open !== null ? "open" : ""}`} role="dialog" aria-modal="true" aria-label={j ? `${j.season} shirt` : "Jersey viewer"} inert={open === null}>
-        <button className="hud-btn close" onClick={() => setOpen(null)}>Close ✕</button>
+        <button className="hud-btn close" onClick={() => setOpen(null)}>Close <Icon name="close"/></button>
         {j && (
           <>
             <div className="stage" ref={stage}
@@ -87,7 +88,7 @@ export function JerseyViewer() {
                 <div className="face back"><img src={kitPhoto(j.id,true)} alt={j.season + " shirt, " + kitViews[j.id].view.toLowerCase()} /></div>
               </div>
               <div className="lens" ref={lens} aria-hidden="true" />
-              <span className="gen-tag"><a href={kitViews[j.id].source} target="_blank" rel="noreferrer">{j.id === "2004" ? "Photo: @rare_football_shirts · KitComps ↗" : "Kit photograph ↗"}</a></span>
+              <span className="gen-tag"><a href={kitViews[j.id].source} target="_blank" rel="noreferrer">{j.id === "2004" ? "Photo: @rare_football_shirts · KitComps" : "Kit photograph"} <Icon name="external"/></a></span>
             </div>
             <div className="info">
               <p className="kicker">{j.era}</p>
@@ -145,7 +146,7 @@ export function LegendGallery() {
                   <span className="display">{l.num ? `Nº ${l.num}` : "Boss"}</span>
                   <span className="poster-yrs">{l.role}<br />{l.years}</span>
                 </div>
-                {p && <p className="poster-credit"><a href={p.source} target="_blank" rel="noreferrer">Photo: {p.author || "Wikimedia Commons"} ↗</a></p>}
+                {p && <p className="poster-credit"><a href={p.source} target="_blank" rel="noreferrer">Photo: {p.author || "Wikimedia Commons"} <Icon name="external"/></a></p>}
               </article>
             );
           })}
@@ -162,9 +163,9 @@ export function LegendGallery() {
                 <summary aria-label={"View archive photograph of " + p.name}>
                   <span className="seven-image"><img className="seven-photo" src={A+"/legends/seven-"+p.photo+".webp"} alt={p.alt} loading="lazy" style={{objectPosition:p.focus}}/></span>
                   <span className="seven-copy"><span className="yrs">{p.years}</span><span className="display seven-name">{p.name}</span></span>
-                  <span className="seven-expand" aria-hidden="true">+</span>
+                  <span className="seven-expand" aria-hidden="true"><Icon name="add"/></span>
                 </summary>
-                <div className="seven-notes"><p>{p.line}</p><a href={p.source} target="_blank" rel="noreferrer">Club photo archive ↗</a></div>
+                <div className="seven-notes"><p>{p.line}</p><a href={p.source} target="_blank" rel="noreferrer">Club photo archive <Icon name="external"/></a></div>
               </details>
             </article>
           ))}
@@ -183,7 +184,7 @@ export function HistoryTimeline() {
     return () => io.disconnect();
   }, []);
   return (
-    <section id="history" className="history" aria-label="The United timeline">
+    <section id="history" className="history" tabIndex={0} data-lenis-prevent aria-label="The United timeline">
       <div className="section-head">
         <div>
           <p className="kicker">07 · The United timeline</p>
@@ -312,7 +313,7 @@ export function TrophyMuseum() {
               <button className={k === sel ? "on" : ""} onClick={() => { setSel(k); setAng(0); }} aria-pressed={k === sel}>
                 <span className="c">{x.count}</span>
                 <span><span className="nm">{x.name}</span>{x.sub && <><br /><span className="sub">{x.sub}</span></>}</span>
-                <span className="cond">→</span>
+                <Icon name="forward"/>
               </button>
             </li>
           ))}
@@ -383,7 +384,7 @@ export function FanFinale() {
             <button className="btn primary" onClick={() => scrollToId("intro")}>Explore again</button>
             <button className="btn" onClick={() => scrollToId("journey")}>Return to Old Trafford</button>
             <button className="btn" onClick={() => scrollToId("legends")}>View club legends</button>
-            <button className="btn" onClick={share}>Share the experience</button>
+            <button className="btn" onClick={share}><Icon name="external"/> Share the experience</button>
           </div>
         </div>
         <span className="gen-tag">AI-generated scenes</span>

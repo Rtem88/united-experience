@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "./Icon";
 import { useEffect, useState } from "react";
 import StoryPlayback from "./StoryPlayback";
 import { chapters, locations, A } from "@/data/content";
@@ -99,10 +100,10 @@ export function Hud() {
             </div>
             <div className="pill icons">
               <button onClick={toggle} aria-pressed={on} aria-label={`Ambient sound ${on ? "on" : "off"}`} title="Sound">
-                <span className={`eq ${on ? "on" : ""}`}><i /><i /><i /></span>
+                <Icon name={on ? "volume" : "mute"}/>
               </button>
               <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label={menu ? "Close menu" : "Open menu"} title="Menu (Esc)">
-                <span className={`burger ${menu ? "x" : ""}`}><i /><i /></span>
+                <Icon name={menu ? "close" : "menu"}/>
               </button>
             </div>
           </div>
@@ -110,7 +111,7 @@ export function Hud() {
         <nav className="hud-dots" aria-label="Chapters">
           {chapters.map((c, i) => (
             <button key={c.id} className={i === active ? "on" : ""} onClick={() => go(c.id)} aria-label={`Chapter ${c.n}: ${c.label}`}>
-              <span>{c.label}</span><i />
+              <span>{c.label}</span><Icon name="dot"/>
             </button>
           ))}
         </nav>

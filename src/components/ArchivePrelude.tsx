@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "./Icon";
 import { useEffect, useRef } from "react";
 import { A } from "@/data/content";
 import { reducedMotion } from "@/lib/motion";
@@ -96,6 +97,6 @@ export default function ArchivePrelude({ finish, leaving }: { finish:()=>void; l
       <img src={A+"/prelude/"+asset.replace("/","-")+".webp"} alt="" decoding="async"/><figcaption>{name}</figcaption>
     </figure>)}</div>
     <p className="prelude-name display">United</p>
-    <div className="prelude-foot"><span>Manchester United · Club archive</span><button onClick={finish}>Skip intro ↗</button></div>
+    <div className="prelude-foot"><span>Manchester United · Club archive</span><button onClick={finish}>Skip intro <Icon name="forward"/></button></div>
   </div>;
 }

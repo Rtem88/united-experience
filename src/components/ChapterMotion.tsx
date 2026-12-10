@@ -16,7 +16,7 @@ export default function ChapterMotion() {
     const animations=new Set<Animation>();
     let started=false;
     const play=(el:Element,delay:number)=>{
-      const card=el.matches(cards), num=el.matches(numbers), memorial=el.closest(".memorial");
+      const card=el.matches(cards), num=el.matches(numbers), memorial=el.closest(".memorial,.history");
       const frames = memorial ? [{opacity:0},{opacity:1}] : [
         {opacity:0,translate:card?"0 32px":num?"0 .52em":"0 .32em",scale:card?".964":"1",filter:card?"none":"blur(3px)"},
         {opacity:1,translate:"0 0",scale:"1",filter:"none"}

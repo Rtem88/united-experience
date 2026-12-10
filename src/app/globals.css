@@ -720,16 +720,14 @@ html[data-travel]::view-transition-new(tour-hud){animation:none;mix-blend-mode:n
 }
 
 /* Each chapter has one landing. Oversized collections scroll inside that chapter. */
-.ground-guide,.dna,.seven,.trophy-room,.finale,.history .tl-item {
+.ground-guide,.dna,.seven,.trophy-room,.finale,.history {
   box-sizing:border-box;height:100svh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
 }
-.dna,.seven,.trophy-room,.history .tl-item {
+.dna,.seven,.trophy-room {
   padding-block:clamp(76px,12svh,142px) max(68px,9svh);
 }
 .ground-guide .tour-details {padding-top:clamp(78px,13svh,155px);padding-bottom:75px;}
-.history {padding:0;}
-.history .section-head {height:100svh;box-sizing:border-box;margin:0;align-content:center;align-items:center;}
-.history .tl-item {align-content:safe center;}
+.history {scroll-padding-block:72px;}
 .tl-item .y {color:#cfc9bd;}
 .tl-item.memorial .y {color:#aaa69c !important;}
 .legends {background:#e8e5df;}
@@ -782,3 +780,12 @@ html[data-arriving] main :is(h1,h2,h3,h4,.sphere .center .display){visibility:hi
 @media (min-width:761px) {
   .route-scrim {background:linear-gradient(90deg,#18120f6b,transparent 72%),linear-gradient(0deg,#15101075,transparent 62%);}
 }
+
+.ui-icon {display:inline-block;vertical-align:-.16em;width:1.12em;height:1.12em;flex:none;pointer-events:none;}
+.pill.icons .ui-icon {width:21px;height:21px;}
+.story-playback button {display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+.story-playback .ui-icon {width:17px;height:17px;}
+.hud-dots .ui-icon {width:11px;height:11px;color:#ddd;}
+.hud-dots .on .ui-icon {color:#f35249;fill:currentColor;}
+.tour-pin .ui-icon {width:14px;height:14px;color:#ff887c;}
+.seat-target .ui-icon {width:20px;height:20px;}

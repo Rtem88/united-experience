@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { journey, night1999 } from "@/data/content";
@@ -11,7 +12,7 @@ function sceneStops() {
   const last = document.documentElement.scrollHeight - innerHeight;
   const beat = document.querySelector(".route-beat")?.getBoundingClientRect().height ?? innerHeight;
   const stops = journey.map((_, i) => beat * i);
-  const anchors = ".ground-guide,#dna,#legends,.seven,#icons,#history,.tl-item,#night1999,#trophies,#fans";
+  const anchors = ".ground-guide,#dna,#legends,.seven,#icons,#history,#night1999,#trophies,#fans";
   for (const element of document.querySelectorAll(anchors)) {
     if (element.id === "night1999") {
       const pin = element.querySelector(".pin");
@@ -54,6 +55,8 @@ export default function StoryPlayback() {
     const set=(next:boolean)=>{active=next;setPlaying(next); resetClock();};
     const blocked=()=>!!document.querySelector('.menu.open,[role="dialog"]:not([inert])');
 
+    const history=document.getElementById("history")!;
+    const atHistory=(y:number)=>Math.abs(y-pageTop(history))<3;
     const land=(y:number)=>{
       flushSync(()=>{
         jumpToPosition(y);
@@ -71,6 +74,12 @@ export default function StoryPlayback() {
       const stops=sceneStops();
       stopIndex=stops.reduce((nearest,stop,i)=>Math.abs(stop-y)<Math.abs(stops[nearest]-y)?i:nearest,0);
       busy=true;resetClock();
+      if(atHistory(y) || atHistory(scrollY)){
+        if(atHistory(y))history.scrollTop=y<scrollY ? history.scrollHeight : 0;
+        land(y);busy=false;resetClock();
+        window.dispatchEvent(new Event("united-scene-arrived"));
+        return;
+      }
       root.dataset.travel=y<scrollY?"back":"forward";
       try {
         if(media.matches){land(y);return;}
@@ -91,6 +100,13 @@ export default function StoryPlayback() {
     };
     const step=(direction:number)=>{
       if(!entered || busy || blocked())return;
+      if(atHistory(scrollY)){
+        const end=history.scrollHeight-history.clientHeight;
+        const to=Math.min(end,Math.max(0,history.scrollTop+direction*history.clientHeight*.78));
+        if(Math.abs(to-history.scrollTop)>2){
+          history.scrollTo({top:to,behavior:media.matches?"instant":"smooth"});resetClock();return;
+        }
+      }
       const stops=sceneStops();
       const next=direction>0 ? stops.find(p=>p>scrollY+8) : stops.reverse().find(p=>p<scrollY-8);
       if(next!==undefined)void travel(next);else if(direction>0)set(false);
@@ -203,8 +219,8 @@ export default function StoryPlayback() {
     };
   },[]);
   return ready ? <div className="story-playback pill" role="group" aria-label="Story playback">
-    <button aria-label="Previous scene" onClick={()=>actions.current?.step(-1)}>‹</button>
-    <button onClick={()=>actions.current?.toggle()} aria-label={playing?"Pause tour":"Play tour"}>{playing?"Ⅱ Pause":"▶ Play"}</button>
-    <button aria-label="Next scene" onClick={()=>actions.current?.step(1)}>›</button>
+    <button aria-label="Previous scene" onClick={()=>actions.current?.step(-1)}><Icon name="prev"/></button>
+    <button onClick={()=>actions.current?.toggle()} aria-label={playing?"Pause tour":"Play tour"}><Icon name={playing?"pause":"play"}/> {playing?"Pause":"Play"}</button>
+    <button aria-label="Next scene" onClick={()=>actions.current?.step(1)}><Icon name="next"/></button>
   </div> : null;
 }
