@@ -20,7 +20,7 @@ export const reducedMotion = () =>
 export function startLenis() {
   if (lenis || reducedMotion()) return lenis;
   setupMotion();
-  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  lenis = new Lenis({ duration: 1.15, smoothWheel: true, allowNestedScroll: true });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);

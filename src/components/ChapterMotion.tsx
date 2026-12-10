@@ -3,7 +3,8 @@ import { useEffect } from "react";
 
 const cards = ".locker,.legend.poster,.seven-row article,.tl-photo,.goal-card,.real-view,.tlist li,.tdetail .view,.tour-map";
 const numbers = ".tl-item .y,.tlist .c,.tdetail .big,.yrs,.poster-yrs,.scoreboard,.board strong,.route-controls nav button";
-const type = "h1,h2,h3,h4,p,figcaption,dt,dd,.seven-name,.tlist .nm,.kicker,.facts li,.poster-band .display,.finale-actions button,.score,.tour-bar strong";
+const headings = "h1,h2,h3,h4,.sphere .center .display";
+const type = "p,figcaption,dt,dd,.seven-name,.tlist .nm,.kicker,.facts li,.poster-band .display,.finale-actions button,.score,.tour-bar strong";
 const selectable = [cards,numbers,type].join(",");
 
 export default function ChapterMotion() {
@@ -23,7 +24,21 @@ export default function ChapterMotion() {
       const anim=el.animate(frames,{duration:card?900:680,delay,fill:"backwards",easing:"cubic-bezier(.18,.74,.2,1)"});
       animations.add(anim);anim.onfinish=()=>animations.delete(anim);
     };
+    const revealHeadings=()=>{
+      if(!started)return;
+      main.querySelectorAll<HTMLElement>(headings).forEach(el=>{
+        if(el.closest("[inert],[hidden]"))return;
+        const r=el.getBoundingClientRect();
+        if(!r.width || r.top>=innerHeight || r.bottom<=0 || r.left>=innerWidth || r.right<=0)return;
+        const animation=el.animate([
+          {clipPath:"inset(0 0 100% 0)",translate:"0 .22em",opacity:.15},
+          {clipPath:"inset(-6% -2% -10% -2%)",translate:"0 0",opacity:1}
+        ],{duration:680,easing:"cubic-bezier(.17,.74,.23,1)"});
+        animations.add(animation);animation.onfinish=()=>animations.delete(animation);
+      });
+    };
     const observer=new IntersectionObserver(entries=>{
+      if(document.documentElement.dataset.travel)return;
       const entering=entries.filter(e=>e.isIntersecting && !e.target.closest("[inert],[hidden],[aria-hidden=true]"));
       entering.sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top || a.boundingClientRect.left-b.boundingClientRect.left);
       entering.forEach(({target},i)=>{
@@ -43,6 +58,12 @@ export default function ChapterMotion() {
       started=true;
       waiting.forEach(el=>observer.unobserve(el));
       register(main);
+      revealHeadings();
+    };
+    const arrived=()=>{
+      revealHeadings();
+      // Re-evaluate the incoming cards after the departing snapshot has cleared.
+      for(const el of waiting){observer.unobserve(el);observer.observe(el);}
     };
     const mutations=new MutationObserver(records=>{
       for(const r of records){
@@ -56,8 +77,9 @@ export default function ChapterMotion() {
     register(main);
     if(!document.querySelector(".loader"))enter();
     window.addEventListener("united-enter",enter);
+    window.addEventListener("united-scene-arrived",arrived);
     mutations.observe(main,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["inert","open","hidden"]});
-    return ()=>{mutations.disconnect();observer.disconnect();animations.forEach(a=>a.cancel());window.removeEventListener("united-enter",enter);};
+    return ()=>{window.removeEventListener("united-scene-arrived",arrived);mutations.disconnect();observer.disconnect();animations.forEach(a=>a.cancel());window.removeEventListener("united-enter",enter);};
   },[]);
   return null;
 }

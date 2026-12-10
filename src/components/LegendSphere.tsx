@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { A } from "@/data/content";
 import { people, type Person } from "@/data/people";
-import { setupMotion, stopLenis } from "@/lib/motion";
+import { stopLenis } from "@/lib/motion";
 import { Crest, DevilLogo } from "./Shell";
 
 /* Curved cards on the inside of a sphere (after halvor.framer.website).
@@ -98,11 +98,14 @@ export function LegendSphere() {
   const wrap = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<Person | null>(null);
   const [hoverName, setHoverName] = useState<string | null>(null);
+  const [flat, setFlat] = useState(false);
   const [loaded, setLoaded] = useState(0);
 
   useEffect(() => {
     const el = wrap.current!;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    let renderer: THREE.WebGLRenderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" }); }
+    catch { setFlat(true); return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setClearColor(0x0c0c0c);
     el.appendChild(renderer.domElement);
@@ -182,17 +185,7 @@ export function LegendSphere() {
     resize();
     const ro = new ResizeObserver(resize); ro.observe(el);
 
-    const { gsap, ScrollTrigger } = setupMotion();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ctx = gsap.context(() => {
-      gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top top", end: "+=160%", scrub: 0.8, pin: ".sphere .pin" } })
-        .fromTo(st, { scrollYaw: -0.9 }, { scrollYaw: 1.1, ease: "none" }, 0)
-        .fromTo(camera, { zoom: 0.55 }, { zoom: 1, ease: "power2.out", duration: 0.5, onUpdate: () => camera.updateProjectionMatrix() }, 0)
-        .fromTo(".sphere .center", { scale: 1.25, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3 }, 0.05);
-    }, root);
-    // this section mounts late (dynamic import) and adds pin spacing: recompute every trigger below it
-    const rf = setTimeout(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); }, 60);
-
     let visible = false, raf = 0, arrival = 0;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0 });
     io.observe(el);
@@ -217,7 +210,7 @@ export function LegendSphere() {
     loop();
 
     return () => {
-      disposed = true; clearTimeout(rf); cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); ctx.revert();
+      disposed = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect();
       el.removeEventListener("pointerleave", leave); el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up);
       meshes.forEach((m) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); });
       textures.forEach((t) => t.dispose());
@@ -243,6 +236,9 @@ export function LegendSphere() {
     <section id="icons" className="sphere" ref={root} aria-label="The United universe: gallery of club icons">
       <div className="pin">
         <div className="sphere-canvas" ref={wrap} />
+        {flat && <div className="portrait-fallback">{people.map(p => <button key={p.slug} onClick={()=>setOpen(p)}>
+          <img src={A+"/legends/"+p.slug+".webp"} alt="" loading="lazy"/><span>{p.name}</span>
+        </button>)}</div>}
         <div className="edge-blur" aria-hidden="true" />
         <div className="center" aria-hidden="true">
           <DevilLogo className="big" />
@@ -252,7 +248,7 @@ export function LegendSphere() {
           <p className="kicker">06 · Icons of the club</p>
           {hoverName && <p className="pill hover-name">{hoverName}</p>}
         </div>
-        <p className="pill sphere-hint">{loaded < people.length ? `Loading portraits ${loaded}/${people.length}` : `${people.length} icons from Busby to today. Drag to look around, click a frame to open it.`}</p>
+        <p className="pill sphere-hint" hidden={flat}>{loaded < people.length ? `Loading portraits ${loaded}/${people.length}` : `${people.length} icons from Busby to today. Drag to look around, click a frame to open it.`}</p>
         <ul className="sr">{people.map((p) => <li key={p.slug}><button onClick={() => setOpen(p)}>{p.name}, {p.role}, {p.years}</button></li>)}</ul>
       </div>
 

@@ -718,3 +718,67 @@ html[data-travel]::view-transition-new(tour-hud){animation:none;mix-blend-mode:n
   73% {opacity:.39;}
   100% {opacity:0;transform:scale(1.61) translate(3%,-2%);}
 }
+
+/* Each chapter has one landing. Oversized collections scroll inside that chapter. */
+.ground-guide,.dna,.seven,.trophy-room,.finale,.history .tl-item {
+  box-sizing:border-box;height:100svh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+}
+.dna,.seven,.trophy-room,.history .tl-item {
+  padding-block:clamp(76px,12svh,142px) max(68px,9svh);
+}
+.ground-guide .tour-details {padding-top:clamp(78px,13svh,155px);padding-bottom:75px;}
+.history {padding:0;}
+.history .section-head {height:100svh;box-sizing:border-box;margin:0;align-content:center;align-items:center;}
+.history .tl-item {align-content:safe center;}
+.tl-item .y {color:#cfc9bd;}
+.tl-item.memorial .y {color:#aaa69c !important;}
+.legends {background:#e8e5df;}
+.seven {background:#b82021;}
+.legends .pin {justify-content:safe center;padding-block:clamp(70px,9svh,100px) 64px;overflow-y:auto;overscroll-behavior:contain;}
+.legend-track {overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;flex-shrink:0;scrollbar-width:thin;scroll-padding-inline:var(--pad);will-change:auto;}
+.legend-track .poster {scroll-snap-align:start;height:clamp(220px,54svh,600px);}
+.legends .section-head p,.poster-credit,.goal-credit {color:#4b4740;}
+.seven-row .yrs,.seven-notes p,.seven-notes a {color:#40382e;}
+.sphere .center {opacity:1;}
+.portrait-fallback {position:absolute;inset:126px var(--pad) 70px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));align-content:start;gap:12px;overflow:auto;}
+.portrait-fallback button {color:#27231f;background:#eee9dd;}
+.portrait-fallback img {width:100%;height:150px;object-fit:contain;}
+.portrait-fallback span {display:block;padding:6px;font-weight:700;}
+.finale footer {padding-bottom:85px;}
+html[data-arriving] main :is(h1,h2,h3,h4,.sphere .center .display){visibility:hidden;}
+@media(max-width:760px) {
+  .section-head {gap:12px;margin-bottom:24px;}
+  .section-head h2,.seven h2 {font-size:clamp(43px,11vw,81px);line-height:.98;}
+  .section-head p,.tl-item p,.tour-details p {line-height:1.45;}
+  .legends .section-head {margin-bottom:18px;}
+  .legend.poster {flex-basis:min(73vw,310px);}
+  .lockers,.seven-row {display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;align-items:flex-start;}
+  .lockers .locker,.seven-row article {flex:0 0 min(70vw,31svh + 65px);scroll-snap-align:start;}
+  .lockers .locker,.locker:first-child {aspect-ratio:720/920;}
+  .seven-row {margin-top:20px;}
+  .seven-row .yrs {font-size:12px;}
+  .tl-item .tl-photo img {max-height:32svh;object-fit:contain;}
+  .hud-progress {max-width:calc(100vw - 162px);bottom:max(10px,env(safe-area-inset-bottom));}
+  .hud-progress .track {display:none;}
+  .story-playback {bottom:max(10px,env(safe-area-inset-bottom));}
+  .route-caption h2 {font-size:clamp(38px,11vw,76px);line-height:.98;}
+  .finale-copy h2 {font-size:min(17vw,13svh);}
+  .finale-actions {margin-top:16px;}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .legends .pin {justify-content:flex-start;}
+  .route-caption {bottom:23svh;max-width:60%;}
+  .route-caption h1,.route-caption h2 {font-size:min(11vw,18svh);}
+  .route-intro {margin-top:7px;font-size:14px;}
+  .route-controls {left:auto;right:var(--pad);bottom:19svh;}
+  .finale-copy h2 {font-size:12svh;}
+}
+@media (max-width:360px) {
+  .hud-top {padding:8px;}
+  .pill.seg button,.seg-thumb {width:50px;}
+  .pill.icons button {width:30px;}
+  .hud-actions {gap:4px;}
+}
+@media (min-width:761px) {
+  .route-scrim {background:linear-gradient(90deg,#18120f6b,transparent 72%),linear-gradient(0deg,#15101075,transparent 62%);}
+}

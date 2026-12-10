@@ -8,39 +8,25 @@ const holdTime = 4900;
 const pageTop = (el:Element) => el.getBoundingClientRect().top + window.scrollY;
 
 function sceneStops() {
-  const height = innerHeight;
-  const end = document.documentElement.scrollHeight - height;
-  const beat = document.querySelector(".route-beat")?.getBoundingClientRect().height ?? height;
+  const last = document.documentElement.scrollHeight - innerHeight;
+  const beat = document.querySelector(".route-beat")?.getBoundingClientRect().height ?? innerHeight;
   const stops = journey.map((_, i) => beat * i);
-  const panels = (top:number, bottom:number, stride=height*.89) => {
-    const span=Math.max(0,bottom-top);
-    const count=Math.ceil(span/stride);
-    stops.push(top);
-    for(let n=1;n<=count;n++) stops.push(top+span*n/count);
-  };
-  const triggers=setupMotion().ScrollTrigger.getAll();
-  for(const el of document.querySelectorAll<HTMLElement>(".ground-guide, main > section")) {
-    const top=pageTop(el), bottom=top+el.offsetHeight;
-    const pin=el.querySelector(".pin");
-    const range=pin && triggers.find(t=>t.pin===pin);
-    if(el.id==="history"){
-      stops.push(top);
-      el.querySelectorAll(".tl-item").forEach(row=>panels(pageTop(row),pageTop(row)+row.getBoundingClientRect().height-height));
-    }else if(el.id==="legends" && range){
-      panels(range.start,range.end,innerWidth*.8);
-      const seven=el.querySelector(".seven");
-      if(seven)panels(pageTop(seven),bottom-height);
-    }else if(el.id==="night1999" && range){
-      const span=range.end-range.start;
-      night1999.forEach((_,i)=>stops.push(range.start+span*.8*(i+.1)/night1999.length));
-      stops.push(range.start+span*.96);
-    }else{
-      panels(top,bottom-height);
+  const anchors = ".ground-guide,#dna,#legends,.seven,#icons,#history,.tl-item,#night1999,#trophies,#fans";
+  for (const element of document.querySelectorAll(anchors)) {
+    if (element.id === "night1999") {
+      const pin = element.querySelector(".pin");
+      const range = setupMotion().ScrollTrigger.getAll().find(trigger => trigger.pin === pin);
+      if (range) {
+        const span = range.end - range.start;
+        night1999.forEach((_, i) => stops.push(range.start + span * .8 * (i+.1) / night1999.length));
+        stops.push(range.start + span * .99);
+        continue;
+      }
     }
+    stops.push(pageTop(element));
   }
-  stops.push(end);
-  return stops.map(y => Math.max(0, Math.min(end,y))).sort((a,b) => a-b)
-    .filter((y,i,all) => !i || y-all[i-1]>2);
+  return stops.map(y => Math.max(0, Math.min(last, Math.round(y))));
+
 }
 
 function localScroller(target:EventTarget|null, delta:number) {
@@ -58,8 +44,9 @@ export default function StoryPlayback() {
 
   useEffect(()=>{
     let active=false, entered=false, busy=false, elapsed=0, timer=0, previous=performance.now();
-    let wheelAt=0, wheelSum=0, wheelUsed=false, edgeAt=0;
-    let touchX=0, touchY=0, touchLast=0, touchTaken=false, touchStarted=false;
+    let stopIndex=0, resizeTimer=0;
+    let wheelAt=0, wheelSum=0, wheelUsed=false;
+    let touchX=0, touchY=0, touchTaken=false, touchStarted=false;
     const root=document.documentElement;
     const media=matchMedia("(prefers-reduced-motion: reduce)");
     const {ScrollTrigger}=setupMotion();
@@ -71,12 +58,18 @@ export default function StoryPlayback() {
       flushSync(()=>{
         jumpToPosition(y);
         ScrollTrigger.update();
-        for(const trigger of ScrollTrigger.getAll()) trigger.getTween()?.progress(1);
+        if(root.dataset.travel && !media.matches) root.dataset.arriving="";
+        for(const trigger of ScrollTrigger.getAll()) {
+          const scrub=trigger.getTween();
+          if(scrub) scrub.progress(1);
+        }
         window.dispatchEvent(new Event("united-scene-cut"));
       });
     };
     const travel=async(y:number)=>{
       if(!entered || busy || Math.abs(y-scrollY)<2)return;
+      const stops=sceneStops();
+      stopIndex=stops.reduce((nearest,stop,i)=>Math.abs(stop-y)<Math.abs(stops[nearest]-y)?i:nearest,0);
       busy=true;resetClock();
       root.dataset.travel=y<scrollY?"back":"forward";
       try {
@@ -85,18 +78,16 @@ export default function StoryPlayback() {
           const transition=document.startViewTransition(()=>{land(y);});
           await transition.finished;
         }else{
-          const surface=document.querySelector<HTMLElement>("main")!;
-          const mist=document.querySelector<HTMLElement>(".journey-atmosphere")!;
-          surface.style.transformOrigin=`50% ${innerHeight*.46 + scrollY-pageTop(surface)}px`;
-          const fog=mist.animate([{opacity:0},{opacity:.93,offset:.5},{opacity:0}],{duration:1000});
-          const departing=surface.animate([{scale:1},{scale:1.85,filter:"blur(4px)"}],{duration:490,easing:"ease-in",fill:"forwards"});
-          await departing.finished;
-          land(y);departing.cancel();
-          surface.style.transformOrigin=`50% ${innerHeight*.46 + scrollY-pageTop(surface)}px`;
-          await Promise.all([fog.finished,surface.animate([{scale:1.09,opacity:.45},{scale:1,opacity:1}],{duration:510,easing:"ease-out"}).finished]);
-          surface.style.removeProperty("transform-origin");
+          const plate = (document.elementFromPoint(innerWidth / 2,innerHeight / 2)?.closest(".route-stage,.pin,.tl-item,.seven,.ground-guide,main > section")) as HTMLElement | null;
+          const mist = document.querySelector<HTMLElement>(".journey-atmosphere")!;
+          const fog = mist.animate([{opacity:0},{opacity:.92,offset:.49},{opacity:0}],{duration:960});
+          const out = plate?.animate([{scale:1,opacity:1},{scale:2.25,opacity:.12}],{duration:465,easing:"ease-in",fill:"forwards"});
+          if (out) await out.finished;
+          land(y);
+          out?.cancel();
+          await fog.finished;
         }
-      } finally {delete root.dataset.travel; busy=false;resetClock();}
+      } finally {delete root.dataset.travel;delete root.dataset.arriving; busy=false;resetClock();window.dispatchEvent(new Event("united-scene-arrived"));}
     };
     const step=(direction:number)=>{
       if(!entered || busy || blocked())return;
@@ -116,26 +107,32 @@ export default function StoryPlayback() {
       previous=now;timer=requestAnimationFrame(tick);
     };
     const enter=(e:Event)=>{
+      const stops=sceneStops();
+      stopIndex=stops.reduce((nearest,stop,i)=>Math.abs(stop-scrollY)<Math.abs(stops[nearest]-scrollY)?i:nearest,0);
       entered=true;root.classList.add("scene-story");setReady(true);
       set((e as CustomEvent).detail!=="explore" && !media.matches && !location.hash);
+    };
+    const resize=()=>{
+      clearTimeout(resizeTimer);
+      resizeTimer=window.setTimeout(()=>{
+        if(!entered)return;
+        if(busy){resize();return;}
+        ScrollTrigger.refresh();
+        const destination=sceneStops()[stopIndex];
+        if(destination!==undefined && Math.abs(destination-scrollY)>2)land(destination);
+      },180);
     };
     const navigate=(e:Event)=>{
       if(!entered || !Number.isFinite((e as CustomEvent<number>).detail))return;
       e.preventDefault();void travel((e as CustomEvent<number>).detail);
     };
 
-    // The pinned poster rail consumes distance locally. Its boundary leads to a new scene.
-    const slideRail=(delta:number)=>{
-      const pin=document.querySelector(".legends .pin");
-      const rail=ScrollTrigger.getAll().find(t=>t.pin===pin);
-      if(!rail || scrollY<rail.start-1 || scrollY>rail.end+1)return false;
-      const next=Math.max(rail.start,Math.min(rail.end,scrollY+delta));
-      if(Math.abs(next-scrollY)<1)return false;
-      jumpToPosition(next);edgeAt=performance.now();resetClock();return true;
-    };
     const wheel=(e:WheelEvent)=>{
-      if(!entered || e.ctrlKey || blocked() || localScroller(e.target,e.deltaY))return;
+      if(!entered || e.ctrlKey || blocked())return;
       const target=e.target as HTMLElement;
+      const rail=target.closest<HTMLElement>(".legend-track,.lockers,.seven-row");
+      if(rail && rail.scrollWidth>rail.clientWidth+2 && Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+      if(localScroller(e.target,e.deltaY)){set(false);return;}
       if(Math.abs(e.deltaX)>Math.abs(e.deltaY) && target.closest(".lockers,.seat-grid"))return;
       const raw=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
       if(!raw)return;
@@ -145,30 +142,34 @@ export default function StoryPlayback() {
       wheelAt=now;
       if(busy || wheelUsed)return;
       const distance=raw*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
-      if(slideRail(distance))return;
-      if(now-edgeAt<170)return;
+      if(rail && rail.classList.contains("legend-track")){
+        const remaining=distance>0 ? rail.scrollWidth-rail.clientWidth-rail.scrollLeft : rail.scrollLeft;
+        if(remaining>2){rail.scrollLeft+=distance;set(false);return;}
+      }
       wheelSum+=distance;
       if(Math.abs(wheelSum)>=20){wheelUsed=true;step(Math.sign(wheelSum));}
     };
     const touchStart=(e:TouchEvent)=>{
       touchStarted=entered && !blocked() && e.touches.length===1 && !(e.target as HTMLElement).closest('input,textarea,select,.story-playback');
       if(!touchStarted)return;
-      touchX=e.touches[0].clientX;touchY=touchLast=e.touches[0].clientY;touchTaken=false;
+      touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;touchTaken=false;
     };
     const touchMove=(e:TouchEvent)=>{
       if(!touchStarted || e.touches.length!==1 || blocked())return;
       const finger=e.touches[0], dy=touchY-finger.clientY, dx=touchX-finger.clientX;
-      if(Math.abs(dx)>Math.abs(dy) || localScroller(e.target,dy))return;
+      if(touchTaken){if(e.cancelable)e.preventDefault();return;}
+      if(Math.abs(dx)>Math.abs(dy))return;
+      if(localScroller(e.target,dy)){set(false);touchStarted=false;return;}
       if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
-      const distance=touchLast-finger.clientY;touchLast=finger.clientY;
       if(busy || touchTaken)return;
-      if(slideRail(distance))return;
-      if(Math.abs(dy)>38 && performance.now()-edgeAt>170){touchTaken=true;step(Math.sign(dy));}
+      if(Math.abs(dy)>38){touchTaken=true;step(Math.sign(dy));}
     };
+    const touchEnd=()=>{touchStarted=false;};
     const key=(e:KeyboardEvent)=>{
       if(!entered || blocked() || e.altKey || e.metaKey || e.ctrlKey || (e.target as HTMLElement).closest("input,textarea,select,[contenteditable=true]"))return;
       if(e.key===" " && (e.target as HTMLElement).closest("button,a,summary"))return;
       const direction=["PageDown","ArrowDown"," "].includes(e.key)?1:["PageUp","ArrowUp"].includes(e.key)?-1:0;
+      if(direction && localScroller(e.target,direction))return;
       if(!direction && e.key!=="Home" && e.key!=="End")return;
       e.preventDefault();e.stopImmediatePropagation();
       if(!e.repeat){
@@ -180,20 +181,24 @@ export default function StoryPlayback() {
       if(entered && (e.target as HTMLElement).closest("main input,main summary,.locker,.sphere-canvas,.tour-bar button,.tour-pin,.seat-target,.tlist button,.menu .locs"))set(false);
     };
     const preference=()=>{if(media.matches)set(false);};
+    window.addEventListener("resize",resize);
     window.addEventListener("united-enter",enter);
     window.addEventListener("united-navigate",navigate);
     window.addEventListener("wheel",wheel,{capture:true,passive:false});
     window.addEventListener("touchstart",touchStart,{capture:true,passive:true});
     window.addEventListener("touchmove",touchMove,{capture:true,passive:false});
+    window.addEventListener("touchend",touchEnd,true);window.addEventListener("touchcancel",touchEnd,true);
     window.addEventListener("keydown",key,true);
     window.addEventListener("pointerdown",interact,true);
     media.addEventListener("change",preference);
     timer=requestAnimationFrame(tick);
     return ()=>{
+      clearTimeout(resizeTimer);window.removeEventListener("resize",resize);
       cancelAnimationFrame(timer);root.classList.remove("scene-story");
       window.removeEventListener("united-enter",enter);window.removeEventListener("united-navigate",navigate);
       window.removeEventListener("wheel",wheel,true);window.removeEventListener("touchstart",touchStart,true);
       window.removeEventListener("touchmove",touchMove,true);window.removeEventListener("keydown",key,true);
+      window.removeEventListener("touchend",touchEnd,true);window.removeEventListener("touchcancel",touchEnd,true);
       window.removeEventListener("pointerdown",interact,true);media.removeEventListener("change",preference);
     };
   },[]);

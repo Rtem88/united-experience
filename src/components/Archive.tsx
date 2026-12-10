@@ -118,27 +118,17 @@ export function JerseyViewer() {
 
 /* ---------------- 05 · Legends never die ---------------- */
 export function LegendGallery() {
-  const root = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const { gsap } = setupMotion();
-    const ctx = gsap.context(() => {
-      const track = root.current!.querySelector<HTMLElement>(".legend-track")!;
-      const dist = () => track.scrollWidth - innerWidth;
-      gsap.to(track, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: ".legends .pin", start: "top top", end: () => `+=${dist()}`, scrub: 0.6, pin: true, invalidateOnRefresh: true } });
-    }, root);
-    return () => ctx.revert();
-  }, []);
   return (
-    <section id="legends" className="legends" ref={root} aria-label="Hall of Legends">
+    <section id="legends" className="legends" aria-label="Hall of Legends">
       <div className="pin">
         <div className="section-head">
           <div>
             <p className="kicker" style={{ color: "#666" }}>05 · Hall of Legends</p>
             <h2 className="display">Legends never <span className="red">die.</span></h2>
           </div>
-          <p>Fourteen names from Busby to Solskjær, each with a real photograph. Drag the page on: the gallery of every icon follows.</p>
+          <p>Fourteen names from Busby to Solskjær, each with a real photograph. Swipe through the portraits to explore their stories.</p>
         </div>
-        <div className="legend-track">
+        <div className="legend-track" tabIndex={0} aria-label="Legend portraits">
           {legends.map((l) => {
             const p = personOf(l.name);
             const last = l.name.split(" ").slice(-1)[0];
@@ -357,8 +347,15 @@ export function FanFinale() {
   useEffect(() => {
     const { gsap } = setupMotion();
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top top", end: "+=220%", scrub: 0.6, pin: ".finale .pin",
-        onToggle: (s) => { if (!vid.current || reducedMotion()) return; if (s.isActive) vid.current.play().catch(() => {}); else vid.current.pause(); } } });
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: root.current, start: "top 45%", toggleActions: "restart none none reset",
+          onToggle: s => {
+            if (!vid.current || reducedMotion()) return;
+            if (s.isActive) void vid.current.play().catch(() => {});
+            else vid.current.pause();
+          } }
+      });
+      tl.timeScale(reducedMotion() ? 100 : .32);
       tl.fromTo(".finale .crowd", { scale: 1.1 }, { scale: 1, duration: 0.4, ease: "none" }, 0)
         .to(".finale .crowd", { opacity: 0, duration: 0.2 }, 0.4)
         .fromTo(".finale .aerial", { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power2.out" }, 0.4)
