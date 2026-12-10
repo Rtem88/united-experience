@@ -1,95 +1,37 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import { SectionReveal } from "@/components/SectionReveal";
+import ChapterMotion from "@/components/ChapterMotion";
+import { Entrance } from "@/components/Entrance";
+import dynamic from "next/dynamic";
+import { AudioController } from "@/components/AudioController";
+import { Hud } from "@/components/Shell";
+import { StadiumJourney } from "@/components/Story";
+import { JerseyViewer, LegendGallery, HistoryTimeline, ImpossibleNight, TrophyMuseum, FanFinale } from "@/components/Archive";
+import { scrollToId } from "@/lib/motion";
 
-export default function Home() {
+// three.js is only loaded when the page runs in the browser
+const LegendSphere = dynamic(() => import("@/components/LegendSphere"), {
+  ssr: false,
+  loading: () => <section id="icons" className="sphere" style={{ minHeight: "100vh" }} />,
+});
+
+export default function Page() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.tsx</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
+    <AudioController>
+      <SectionReveal />
+      <ChapterMotion />
+      <Entrance onEnter={(mode) => mode === "explore" ? setTimeout(() => scrollToId("explore"), 100) : window.location.hash && document.getElementById(window.location.hash.slice(1)) ? scrollToId(window.location.hash.slice(1)) : window.scrollTo({ top: 0, behavior: "instant" })} />
+      <Hud />
+      <main>
+        <StadiumJourney />
+        <JerseyViewer />
+        <LegendGallery />
+        <LegendSphere />
+        <HistoryTimeline />
+        <ImpossibleNight />
+        <TrophyMuseum />
+        <FanFinale />
       </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+    </AudioController>
   );
 }
