@@ -57,7 +57,7 @@ export function StadiumJourney() {
         const local = clamp((distance - i) / .58);
         const zoom = reducedMotion() ? 1 : 1 + .085 * local;
         frame.style.setProperty("--zoom", String(zoom));
-        if (!reducedMotion()) scrubVideo(films.current[i], local);
+        if (!reducedMotion() && !document.documentElement.classList.contains("scene-story")) scrubVideo(films.current[i], local);
         if (i === index && slider.current) slider.current.value = String(Math.round(local * 100));
       });
       if (r.bottom > innerHeight * .55) setMood(index === 0 ? "rain" : index === last ? "fans" : "tunnel");
@@ -65,7 +65,7 @@ export function StadiumJourney() {
     const schedule = () => { if (!raf) raf = requestAnimationFrame(draw); };
     const jump = (event: Event) => {
       const index = journey.findIndex(scene => scene.id === (event as CustomEvent<string>).detail);
-      if (index >= 0) advance(index, 0, true);
+      if (index >= 0) advance(index);
     };
     const resize = new ResizeObserver(schedule);
     resize.observe(beat);
@@ -83,6 +83,15 @@ export function StadiumJourney() {
       window.removeEventListener("united-scene-cut",draw);
     };
   }, [setMood]);
+
+  useEffect(() => {
+    const film = films.current[idx];
+    if (!film || reducedMotion()) return;
+    const play = () => { if (!document.hidden) void film.play().catch(() => {}); };
+    if (!document.querySelector(".loader")) play();
+    window.addEventListener("united-enter", play);
+    return () => { film.pause(); window.removeEventListener("united-enter", play); };
+  }, [idx]);
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -116,6 +125,7 @@ export function StadiumJourney() {
               <img src={scene.img} className="fill" alt="" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"}/>
               {scene.video && <video ref={el => {films.current[i] = el;}} className="fill" muted playsInline
                 preload={i === 0 ? "auto" : "metadata"} poster={scene.img} src={scene.video}
+                onTimeUpdate={e => { const v=e.currentTarget; if(i===idx && scene.id==="dressing" && slider.current && v.duration && !v.paused) slider.current.value=String(Math.round(100*v.currentTime/v.duration)); }}
                 onError={e => {e.currentTarget.style.display = "none";}}/>}
             </div>
             <div className="route-scrim"/>
@@ -133,7 +143,7 @@ export function StadiumJourney() {
           </div>
           {idx < last && <div className="route-controls">
             {journey[idx].id === "dressing" && <label>Scrub film <input aria-label="Dressing room film position" type="range" min="0" max="100" ref={slider}
-              onChange={e => {const p = Number(e.currentTarget.value)/100; scrubVideo(films.current[idx],p); advance(idx,p*.58,true);}}/></label>}
+              onChange={e => {const p = Number(e.currentTarget.value)/100; films.current[idx]?.pause(); scrubVideo(films.current[idx],p); if(!document.documentElement.classList.contains("scene-story")) advance(idx,p*.58,true);}}/></label>}
             <nav aria-label="Walk viewpoints">{journey.map((s,i) => <button key={s.id}
               aria-label={"Go to "+s.title} aria-current={idx === i ? "step" : undefined} onClick={() => advance(i)}>
               {String(i+1).padStart(2,"0")}</button>)}</nav>

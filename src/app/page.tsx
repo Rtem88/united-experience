@@ -22,6 +22,7 @@ export default function Page() {
       <ChapterMotion />
       <Entrance onEnter={(mode) => mode === "explore" ? setTimeout(() => scrollToId("explore"), 100) : window.location.hash && document.getElementById(window.location.hash.slice(1)) ? scrollToId(window.location.hash.slice(1)) : window.scrollTo({ top: 0, behavior: "instant" })} />
       <Hud />
+      <div className="journey-atmosphere" aria-hidden="true" />
       <main>
         <StadiumJourney />
         <JerseyViewer />

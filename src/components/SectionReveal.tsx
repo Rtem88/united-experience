@@ -12,6 +12,7 @@ export function SectionReveal() {
         if(!entry.isIntersecting)continue;
         const el=entry.target;
         seen.add(el);observe.unobserve(el);
+        if(document.documentElement.classList.contains("scene-story"))continue;
         el.animate([{opacity:0},{opacity:1}],{duration:820,easing:"cubic-bezier(.22,.72,.2,1)"});
       }
     });

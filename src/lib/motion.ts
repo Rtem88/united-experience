@@ -27,7 +27,12 @@ export function startLenis() {
   return lenis;
 }
 
+export function jumpToPosition(top:number) {
+  if(lenis) lenis.scrollTo(top,{immediate:true,force:true});
+  else window.scrollTo({top,behavior:"instant"});
+}
 export function scrollToPosition(top: number, immediate = false) {
+  if (!immediate && !window.dispatchEvent(new CustomEvent("united-navigate",{detail:top,cancelable:true})))return;
   if (lenis) lenis.scrollTo(top, { immediate: immediate || reducedMotion(), duration: 1.05 });
   else window.scrollTo({ top, behavior: immediate || reducedMotion() ? "instant" : "smooth" });
 }
@@ -35,8 +40,7 @@ export function scrollToPosition(top: number, immediate = false) {
 export function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { duration: 1.6 });
-  else el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+  scrollToPosition(window.scrollY+el.getBoundingClientRect().top);
 }
 
 export function stopLenis(stop: boolean) {

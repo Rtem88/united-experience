@@ -20,12 +20,13 @@ export const viewport: Viewport = { themeColor: "#080808" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${anton.variable} ${barlow.variable} ${inter.variable}`}>
-      <body style={{
+    <html lang="en" className={`${anton.variable} ${barlow.variable} ${inter.variable}`} style={{
+        "--passage-fog": `url("${A}/stadium/passage-mist.webp")`,
         "--devil-key": `url("${A}/devil/devil-key.webp")`,
         "--devil-mask": `url("${A}/brand/red-devil.webp")`,
         "--aerial-cover": `url("${A}/stadium/flight-start.webp")`,
-      } as CSSProperties}>{children}</body>
+      } as CSSProperties}>
+      <body>{children}</body>
     </html>
   );
 }
